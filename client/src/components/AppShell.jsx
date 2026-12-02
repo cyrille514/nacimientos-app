@@ -1,25 +1,37 @@
 import { useEffect, useRef, useState } from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { ROLES } from '../constants/labels'
 import { Avatar, Badge, Baby, LayoutDashboard, Logo, LogOut, Users, cx } from './ui'
 
 const ITEMS = [
-  { to: '/', label: 'Panel', icon: LayoutDashboard, end: true },
+  { to: '/panel', label: 'Panel', icon: LayoutDashboard },
   { to: '/nacimientos', label: 'Nacimientos', icon: Baby },
   { to: '/usuarios', label: 'Usuarios', icon: Users, roles: ['admin'] },
 ]
+
+// Al cambiar de pantalla, el scroll vuelve arriba
+function ScrollToTop() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
+  return null
+}
 
 // Tablet (md): solo iconos. Escritorio (lg): iconos y texto.
 function Sidebar({ items, user, onLogout }) {
   return (
     <aside className="fixed inset-y-0 left-0 z-30 hidden w-16 flex-col bg-sidebar md:flex lg:w-60">
-      <div className="flex h-16 items-center justify-center gap-3 px-4 lg:justify-start">
+      <Link
+        to="/panel"
+        className="flex h-16 items-center justify-center gap-3 px-4 lg:justify-start"
+      >
         <Logo tone="dark" />
         <span className="hidden text-sm font-semibold leading-tight tracking-tight text-white lg:block">
           Gestión de Nacimientos
         </span>
-      </div>
+      </Link>
 
       <nav className="flex-1 space-y-1 px-2 py-2 lg:px-3" aria-label="Principal">
         {items.map((item) => (
@@ -68,15 +80,19 @@ function Sidebar({ items, user, onLogout }) {
 
 function UserMenu({ user, onLogout }) {
   const [open, setOpen] = useState(false)
-  const ref = useRef(null)
+  const wrapRef = useRef(null)
+  const buttonRef = useRef(null)
 
   useEffect(() => {
     if (!open) return
     const onPointerDown = (e) => {
-      if (ref.current && !ref.current.contains(e.target)) setOpen(false)
+      if (wrapRef.current && !wrapRef.current.contains(e.target)) setOpen(false)
     }
     const onKeyDown = (e) => {
-      if (e.key === 'Escape') setOpen(false)
+      if (e.key === 'Escape') {
+        setOpen(false)
+        buttonRef.current?.focus() // el foco vuelve al botón
+      }
     }
     document.addEventListener('pointerdown', onPointerDown)
     document.addEventListener('keydown', onKeyDown)
@@ -87,23 +103,21 @@ function UserMenu({ user, onLogout }) {
   }, [open])
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={wrapRef} className="relative">
+      {/* Con el margen negativo, el área táctil llega a 44 px */}
       <button
+        ref={buttonRef}
         type="button"
         onClick={() => setOpen((o) => !o)}
-        aria-haspopup="menu"
         aria-expanded={open}
-        aria-label="Menú de usuario"
-        className="rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+        aria-label="Cuenta de usuario"
+        className="-m-1 rounded-full p-1"
       >
         <Avatar name={user.nombre} size="md" />
       </button>
 
       {open && (
-        <div
-          role="menu"
-          className="absolute right-0 top-full z-40 mt-2 w-64 rounded-xl border border-line bg-surface p-2 shadow-pop"
-        >
+        <div className="absolute right-0 top-full z-40 mt-2 w-64 rounded-xl border border-line bg-surface p-2 shadow-pop">
           <div className="px-3 py-2">
             <p className="truncate text-sm font-medium text-ink">{user.nombre}</p>
             <p className="truncate text-xs text-ink-subtle">{user.email}</p>
@@ -114,7 +128,6 @@ function UserMenu({ user, onLogout }) {
           <div className="my-1 h-px bg-line" />
           <button
             type="button"
-            role="menuitem"
             onClick={onLogout}
             className="flex h-11 w-full items-center gap-2 rounded-lg px-3 text-sm font-medium text-ink-muted transition-colors hover:bg-slate-100 hover:text-ink"
           >
@@ -130,12 +143,12 @@ function UserMenu({ user, onLogout }) {
 function TopBar({ user, onLogout }) {
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-surface/90 px-4 backdrop-blur md:hidden">
-      <div className="flex min-w-0 items-center gap-2.5">
+      <Link to="/panel" className="flex min-w-0 items-center gap-2.5">
         <Logo />
         <span className="truncate text-sm font-semibold tracking-tight text-ink">
           Gestión de Nacimientos
         </span>
-      </div>
+      </Link>
       <UserMenu user={user} onLogout={onLogout} />
     </header>
   )
@@ -158,7 +171,7 @@ function BottomNav({ items }) {
               end={item.end}
               className={({ isActive }) =>
                 cx(
-                  'flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors',
+                  'flex h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium transition-colors',
                   isActive ? 'text-brand-700' : 'text-ink-subtle hover:text-ink'
                 )
               }
@@ -179,11 +192,24 @@ export default function AppShell() {
 
   return (
     <>
+      <ScrollToTop />
+
+      <a
+        href="#contenido"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-control focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:shadow-pop"
+      >
+        Saltar al contenido
+      </a>
+
       <Sidebar items={items} user={user} onLogout={logout} />
 
       <div className="min-w-0 md:pl-16 lg:pl-60">
         <TopBar user={user} onLogout={logout} />
-        <main className="mx-auto w-full max-w-6xl px-4 pb-24 pt-6 sm:px-6 md:pb-10 lg:px-10 lg:pt-10">
+        <main
+          id="contenido"
+          tabIndex={-1}
+          className="mx-auto w-full max-w-6xl px-4 pb-24 pt-6 outline-none sm:px-6 md:pb-10 lg:px-10 lg:pt-10"
+        >
           <Outlet />
         </main>
       </div>

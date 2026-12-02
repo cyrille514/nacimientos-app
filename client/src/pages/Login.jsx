@@ -1,17 +1,22 @@
-import { useState } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { Alert, Button, Card, Field, Input, Logo } from '../components/ui'
 
 export default function Login() {
   const { user, login } = useAuth()
   const navigate = useNavigate()
+  const [params] = useSearchParams()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
-  if (user) return <Navigate to="/" replace />
+  useEffect(() => {
+    document.title = 'Iniciar sesión · Gestión de Nacimientos'
+  }, [])
+
+  if (user) return <Navigate to="/panel" replace />
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -19,7 +24,7 @@ export default function Login() {
     setLoading(true)
     try {
       await login(email, password)
-      navigate('/')
+      navigate('/panel')
     } catch (err) {
       setError(err.message)
     } finally {
@@ -40,12 +45,17 @@ export default function Login() {
 
         <Card>
           <form onSubmit={handleSubmit} className="space-y-4">
+            {params.get('expired') === '1' && !error && (
+              <Alert tone="info">Tu sesión ha caducado. Inicia sesión de nuevo.</Alert>
+            )}
             {error && <Alert>{error}</Alert>}
 
             <Field label="Email">
               <Input
                 type="email"
                 autoComplete="username"
+                autoCapitalize="none"
+                spellCheck={false}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -67,6 +77,12 @@ export default function Login() {
             </Button>
           </form>
         </Card>
+
+        <p className="mt-6 text-center text-sm text-ink-muted">
+          <Link to="/" className="font-medium text-brand-700 hover:underline">
+            ← Volver al inicio
+          </Link>
+        </p>
       </div>
     </div>
   )
