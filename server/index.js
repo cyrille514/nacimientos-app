@@ -47,6 +47,14 @@ app.use('/api/nacimientos', authenticate, births)
 app.use('/api/medicos', authenticate, medicos)
 app.use('/api/usuarios', authenticate, authorize('admin'), usuarios)
 
+app.get('/api/public/info', (req, res) => {
+  return res.json({
+    mode: 'guest',
+    nombre: 'Invitado',
+    message: 'Bienvenido a Gestión de Nacimientos'
+  })
+})
+
 // Error handling
 app.use(notFound)
 app.use(errorHandler)
