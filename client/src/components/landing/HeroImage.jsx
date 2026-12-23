@@ -1,18 +1,20 @@
 import { useState } from 'react'
 import HospitalIllustration from './HospitalIllustration'
 
-// Foto del centro: guarda tu imagen en client/public/images/hospital.jpg.
-// Si el archivo no existe o no se puede cargar, se muestra la ilustración.
+// Bannière horizontale. La photo se lit dans client/public/images/hospital.jpg.
+// Si le fichier n'existe pas ou ne charge pas, on affiche l'illustration.
+// position : partie de la photo qui reste visible quand elle est recadrée (par défaut, le centre).
 export default function HeroImage({
   src = '/images/hospital.jpg',
-  alt = 'Fachada del centro médico',
+  alt = 'Profesional sanitario con un estetoscopio en un centro médico',
+  position = 'object-center',
 }) {
   const [failed, setFailed] = useState(false)
 
   return (
-    <div className="aspect-[4/3] overflow-hidden rounded-2xl border border-line bg-brand-50 shadow-card">
+    <div className="aspect-[16/10] overflow-hidden rounded-2xl border border-line bg-brand-100 shadow-card sm:aspect-[16/7] lg:aspect-[21/8]">
       {failed ? (
-        <HospitalIllustration className="h-full w-full" />
+        <HospitalIllustration className="h-full w-full" fit="meet" />
       ) : (
         <img
           src={src}
@@ -21,7 +23,7 @@ export default function HeroImage({
           height="1200"
           decoding="async"
           fetchPriority="high"
-          className="h-full w-full object-cover"
+          className={`h-full w-full object-cover ${position}`}
           onError={() => setFailed(true)}
         />
       )}
