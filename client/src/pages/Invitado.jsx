@@ -4,60 +4,100 @@ import { Card, Logo } from '../components/ui'
 
 export default function Invitado() {
   useEffect(() => {
-    document.title =
-      'Modo invitado · Gestión de Nacimientos'
+    document.title = 'Modo invitado · Gestión de Nacimientos'
   }, [])
 
+  const informacion = [
+    {
+      titulo: '¿Qué es la aplicación?',
+      descripcion:
+        'Es una plataforma para gestionar los registros de nacimientos en centros sanitarios.',
+    },
+    {
+      titulo: 'Registro de nacimientos',
+      descripcion:
+        'El personal autorizado puede registrar y consultar los nacimientos desde su cuenta.',
+    },
+    {
+      titulo: 'Gestión de profesionales',
+      descripcion:
+        'La plataforma permite organizar la información de los profesionales autorizados.',
+    },
+    {
+      titulo: 'Seguridad y privacidad',
+      descripcion:
+        'Los datos personales están reservados al personal autorizado. El modo invitado ofrece información general.',
+    },
+  ]
+
   return (
-    <main className="flex min-h-dvh items-center justify-center px-4 py-10">
-      <div className="w-full max-w-sm">
+    <main className="min-h-dvh px-4 py-10">
+      <div className="mx-auto max-w-3xl">
 
-        <div className="mb-8 flex flex-col items-center text-center">
-          <Logo className="h-11 w-11 rounded-xl" />
+        <header className="mb-8 flex flex-col items-center text-center">
+          <Logo className="h-12 w-12 rounded-xl" />
 
-          <h1 className="mt-5 text-xl font-semibold tracking-tight text-ink sm:text-2xl">
+          <h1 className="mt-4 text-2xl font-semibold text-ink">
             Gestión de Nacimientos
           </h1>
 
-          <p className="mt-1 text-sm text-ink-muted">
-            Modo invitado
+          <p className="mt-2 text-sm text-ink-muted">
+            Portal público · Modo invitado
           </p>
-        </div>
+        </header>
 
         <Card>
-          <div className="space-y-4 text-center">
-            <h2 className="text-lg font-semibold text-ink">
+          <div className="space-y-3">
+            <h2 className="text-xl font-semibold text-ink">
               Bienvenido
             </h2>
 
             <p className="text-sm text-ink-muted">
-              Estás utilizando la aplicación como invitado.
+              Aquí puedes conocer las funciones de la plataforma
+              sin crear una cuenta.
             </p>
-
-            <p className="text-sm text-ink-muted">
-              Para consultar o registrar nacimientos,
-              inicia sesión con tu cuenta.
-            </p>
-
-            <Link
-              to="/login"
-              className="flex w-full items-center justify-center rounded-lg bg-teal-700 px-4 py-3 text-sm font-semibold text-white hover:bg-teal-800"
-            >
-              Iniciar sesión
-            </Link>
           </div>
         </Card>
 
-        <p className="mt-6 text-center text-sm text-ink-muted">
+        <section className="mt-6">
+          <h2 className="mb-4 text-lg font-semibold text-ink">
+            Información pública
+          </h2>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            {informacion.map((item) => (
+              <Card key={item.titulo}>
+                <h3 className="mb-2 font-semibold text-teal-700">
+                  {item.titulo}
+                </h3>
+
+                <p className="text-sm text-ink-muted">
+                  {item.descripcion}
+                </p>
+              </Card>
+            ))}
+          </div>
+        </section>
+
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <Link
+            to="/login"
+            className="flex flex-1 items-center justify-center rounded-lg bg-teal-700 px-5 py-3 font-semibold text-white hover:bg-teal-800"
+          >
+            Iniciar sesión
+          </Link>
+
           <Link
             to="/"
-            className="font-medium text-brand-700 hover:underline"
+            className="flex flex-1 items-center justify-center rounded-lg border border-teal-700 px-5 py-3 font-semibold text-teal-700 hover:bg-teal-50"
           >
-            ← Volver al inicio
+            Volver al inicio
           </Link>
-        </p>
+        </div>
 
       </div>
     </main>
   )
 }
+
+
