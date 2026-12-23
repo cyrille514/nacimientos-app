@@ -1,26 +1,16 @@
 {
   "name": "server",
   "version": "1.0.0",
-  "description": "",
+  "private": true,
+  "description": "API Gestión de Nacimientos",
   "main": "index.js",
   "type": "module",
   "scripts": {
     "dev": "node --watch index.js",
     "start": "node index.js"
   },
-    "engines": {
-    "node": ">=22"
-  },
-
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "devEngines": {
-    "packageManager": {
-      "name": "pnpm",
-      "version": "12.16.1",
-      "onFail": "download"
-    }
+  "engines": {
+    "node": "22.x"
   },
   "packageManager": "pnpm@12.16.1",
   "dependencies": {

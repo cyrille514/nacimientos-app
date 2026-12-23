@@ -1,18 +1,38 @@
 import 'dotenv/config'
 import { createClient } from '@supabase/supabase-js'
 
-const options = { auth: { persistSession: false, autoRefreshToken: false } }
+function requireEnv(name) {
+  const value = process.env[name]?.trim()
 
-// Cliente con privilegios totales: solo en el servidor
+  if (!value) {
+    throw new Error(`Variable d'environnement manquante : ${name}`)
+  }
+
+  return value
+}
+
+const supabaseUrl = requireEnv('SUPABASE_URL')
+const serviceKey = requireEnv('SUPABASE_SERVICE_KEY')
+const anonKey = requireEnv('SUPABASE_ANON_KEY')
+
+const options = {
+  auth: {
+    persistSession: false,
+    autoRefreshToken: false,
+    detectSessionInUrl: false
+  }
+}
+
+// Backend only
 export const supabaseAdmin = createClient(
-  process.env.SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_KEY,
+  supabaseUrl,
+  serviceKey,
   options
 )
 
-// Alias para no romper routes/births.js
+// Compatibility with existing routes
 export const supabase = supabaseAdmin
 
-// Cliente nuevo por petición (login, refresh...) para no compartir estado
+// Isolated authentication client
 export const createAnonClient = () =>
-  createClient(process.env.SUPABASE_URL, process.env.SUPABASE_ANON_KEY, options)
+  createClient(supabaseUrl, anonKey, options)
