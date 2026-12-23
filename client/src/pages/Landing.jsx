@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
+
 import CallToAction from '../components/landing/CallToAction'
 import FeatureGrid from '../components/landing/FeatureGrid'
 import Hero from '../components/landing/Hero'
@@ -11,26 +12,46 @@ import SecurityBand from '../components/landing/SecurityBand'
 export default function Landing() {
   const { user } = useAuth()
 
-  // Quien ya tiene sesión va directo al Panel
   const cta = user
-    ? { to: '/panel', short: 'Ir al panel', long: 'Ir al panel' }
-    : { to: '/login', short: 'Acceder', long: 'Acceder a la aplicación' }
+    ? {
+        to: '/panel',
+        short: 'Ir al panel',
+        long: 'Ir al panel'
+      }
+    : {
+        to: '/login',
+        short: 'Acceder',
+        long: 'Acceder a la aplicación'
+      }
 
   useEffect(() => {
-    document.title = 'Gestión de Nacimientos · Registro clínico de nacimientos'
+    document.title =
+      'Gestión de Nacimientos · Registro clínico de nacimientos'
   }, [])
 
   return (
-    <>
+    <div className="min-h-dvh w-full">
       <LandingHeader cta={cta} />
-      <main>
+
+      <main className="w-full">
         <Hero cta={cta} />
-        <FeatureGrid />
-        <HowItWorks />
-        <SecurityBand />
+
+        <div id="funciones" className="scroll-mt-32 md:scroll-mt-20">
+          <FeatureGrid />
+        </div>
+
+        <div id="como-funciona" className="scroll-mt-32 md:scroll-mt-20">
+          <HowItWorks />
+        </div>
+
+        <div id="seguridad" className="scroll-mt-32 md:scroll-mt-20">
+          <SecurityBand />
+        </div>
+
         <CallToAction cta={cta} />
       </main>
+
       <LandingFooter />
-    </>
+    </div>
   )
 }
